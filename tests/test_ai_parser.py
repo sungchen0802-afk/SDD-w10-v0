@@ -23,6 +23,26 @@ def test_parse_reply_fields(reply, user_text, field, expected):
 
 
 # ---------------- 第一輪：請從這裡開始加 ----------------
+# ---------------- 第一輪：請從這裡開始加 ----------------
+def test_parse_message_full_flow(fake_ai):
+    """案例 1：問 AI → 整理欄位的整條流程；原話沒有數字時 item_id 應為 None"""
+    user_text = "我在餐廳撿到一張學生證"
+    ask = fake_ai({user_text: "登記|學生證|餐廳"})
 
+    result = ai_parser.parse_message(user_text, ask)
+
+    assert result["action"] == "登記"
+    assert result["category"] == "學生證"
+    assert result["location"] == "餐廳"
+    assert result["item_id"] is None
+
+
+def test_parse_reply_claim_item_id_is_int():
+    """案例 2：認領時，item_id 要是整數 3，不是字串 "3" """
+    result = ai_parser.parse_reply("認領|雨傘|圖書館", "我要認領3號")
+
+    assert result["action"] == "認領"
+    assert result["item_id"] == 3
+    assert isinstance(result["item_id"], int)
 
 # ---------------- 第二輪：邊界與錯誤情況 ----------------
