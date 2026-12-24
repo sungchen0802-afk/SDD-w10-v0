@@ -22,7 +22,7 @@ def test_parse_reply_fields(reply, user_text, field, expected):
     assert ai_parser.parse_reply(reply, user_text)[field] == expected
 
 
-# ---------------- 第一輪：請從這裡開始加 ----------------
+# ---------------- 第一輪：請從這裡開始加 ----------------git switch main
 def test_parse_message_full_flow(fake_ai):
     """案例 1：問 AI → 整理欄位的整條流程；原話沒有數字時 item_id 應為 None"""
     user_text = "我在餐廳撿到一張學生證"
@@ -45,3 +45,11 @@ def test_parse_reply_claim_item_id_is_int():
     assert isinstance(result["item_id"], int)
 
 # ---------------- 第二輪：邊界與錯誤情況 ----------------
+# ---------------- W12 第⼀輪 ----------------
+@pytest.mark.parametrize("text, expected", [
+   ("我要認領３號", "我要認領3號"),
+   ("認領１２號", "認領12號"),
+   ("沒有數字", "沒有數字"),
+])
+def test_w12_to_halfwidth_digits(text, expected):
+  assert ai_parser.to_halfwidth_digits(text) == expected
