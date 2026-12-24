@@ -40,3 +40,11 @@ def test_mark_claimed_nonexistent_item_returns_false_and_changes_nothing(sample_
     assert repository.get_item(sample_db, 99) is None   # 也沒有憑空多出 99 號
 
 # ---------------- 第二輪：邊界與錯誤情況 ----------------
+
+def test_w12_category_stats_after_claim(sample_db):
+    repository.mark_claimed(sample_db, 1, "⼩明")
+    stats = {s["類別"]: s for s in repository.category_stats(sample_db)}
+    
+    assert stats["⾬傘"]["總件數"] == 2
+    assert stats["⾬傘"]["已認領"] == 1
+    assert stats["⾬傘"]["待認領"] == 2
