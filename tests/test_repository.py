@@ -19,5 +19,24 @@ def test_get_item_not_found_returns_none(db):
 
 # ---------------- 第一輪：請從這裡開始加 ----------------
 
+def test_mark_claimed_already_claimed_returns_false_and_keeps_original_claimer(sample_db):
+    assert repository.mark_claimed(sample_db, 1, "小明") is True
+
+    # 重複認領：換另一個人再認領同一件
+    assert repository.mark_claimed(sample_db, 1, "小華") is False
+
+    item = repository.get_item(sample_db, 1)
+    assert item["status"] == "已認領"
+    assert item["claimer"] == "小明"   # 不能被後來的人覆蓋
+
+
+def test_mark_claimed_nonexistent_item_returns_false_and_changes_nothing(sample_db):
+    before = [repository.get_item(sample_db, i) for i in (1, 2, 3)]
+
+    assert repository.mark_claimed(sample_db, 99, "小明") is False
+
+    after = [repository.get_item(sample_db, i) for i in (1, 2, 3)]
+    assert after == before             # 既有的三筆都沒被動到
+    assert repository.get_item(sample_db, 99) is None   # 也沒有憑空多出 99 號
 
 # ---------------- 第二輪：邊界與錯誤情況 ----------------
